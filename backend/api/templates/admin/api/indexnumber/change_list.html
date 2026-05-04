@@ -1,0 +1,9 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+    <li>
+        <a href="bulk-upload/" class="addlink" style="background-color: #6200ee !important; border-color: #3700b3 !important;">
+            Bulk Upload Index Numbers
+        </a>
+    </li>
+    {{ block.super }}
+{% endblock %}

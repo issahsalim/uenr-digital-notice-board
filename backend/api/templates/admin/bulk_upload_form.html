@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div>
+    <h1>Bulk Upload Index Numbers</h1>
+    <p>Upload a .csv file where the first column is the list of index numbers.</p>
+    <form action="." method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="csv_file" accept=".csv" required style="margin-bottom: 20px; display: block;">
+        <button type="submit" class="button" style="background: #6200ee; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+            Upload Now
+        </button>
+        <a href=".." class="button" style="margin-left: 10px;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

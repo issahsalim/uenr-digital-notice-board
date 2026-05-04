@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UENR | Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6200ee;
+            --primary-dark: #3700b3;
+            --secondary: #03dac6;
+            --accent: #FF9800;
+            --bg: #f8f9fc;
+            --text: #1d1d1f;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 40px 20px 80px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .tagline {
+            opacity: 0.9;
+            font-size: 1rem;
+            margin: 10px auto;
+        }
+
+        .stats-summary {
+            max-width: 1200px;
+            margin: -50px auto 30px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .stat-card p {
+            margin: 5px 0 0;
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .dashboard-grid {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .analytics-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .analytics-card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #444;
+            display: flex;
+            align-items: center;
+        }
+
+        .action-grid {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .action-card:hover {
+            transform: scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(98, 0, 238, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            color: var(--primary);
+        }
+
+        .action-info h4 { margin: 0; font-size: 1.1rem; }
+        .action-info p { margin: 2px 0 0; font-size: 0.85rem; color: #777; }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Admin Control Center</h1>
+        <p class="tagline">UENR Digital Notice Board Project Dashboard</p>
+        <div style="margin-top: 20px;">
+            <a href="/admin/logout/" style="color: white; text-decoration: none; font-size: 0.8rem; background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px;">Logout</a>
+        </div>
+    </div>
+
+    <!-- Counters -->
+    <div class="stats-summary">
+        <div class="stat-card">
+            <h3>{{ total_students }}</h3>
+            <p>TOTAL STUDENTS</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ total_announcements }}</h3>
+            <p>ANNOUNCEMENTS</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ total_complaints }}</h3>
+            <p>COMPLAINTS</p>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="dashboard-grid">
+        <div class="analytics-card">
+            <h2>📊 Students by Department</h2>
+            <canvas id="deptChart"></canvas>
+        </div>
+        <div class="analytics-card">
+            <h2>📈 Announcement Trends</h2>
+            <canvas id="announcementChart"></canvas>
+        </div>
+        <div class="analytics-card" style="grid-column: span 2;">
+            <h2>🚨 Recent Complaints (7 Days)</h2>
+            <canvas id="complaintChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="action-grid">
+        <a href="/admin/api/announcement/" class="action-card">
+            <div class="icon-box">📢</div>
+            <div class="action-info">
+                <h4>Notices</h4>
+                <p>Post new announcements</p>
+            </div>
+        </a>
+        <a href="/admin/api/indexnumber/bulk-upload/" class="action-card">
+            <div class="icon-box">📁</div>
+            <div class="action-info">
+                <h4>Bulk Upload</h4>
+                <p>Import Index Numbers</p>
+            </div>
+        </a>
+        <a href="/admin/api/complaint/" class="action-card">
+            <div class="icon-box">✉️</div>
+            <div class="action-info">
+                <h4>Inbox</h4>
+                <p>Review student reports</p>
+            </div>
+        </a>
+        <!-- <a href="/admin/" class="action-card">
+            <div class="icon-box">⚙️</div>
+            <div class="action-info">
+                <h4>Settings</h4>
+                <p>Advanced Management</p>
+            </div>
+        </a> -->
+    </div>
+
+    <div class="footer">
+        Group 26D &bull; UENR Project &copy; 2026
+    </div>
+
+    <script shadow>
+        // Data from Django
+        const deptData = {{ dept_stats_json|safe }};
+        const announcementData = {{ announcements_stats_json|safe }};
+        const complaintData = {{ complaints_stats_json|safe }};
+
+        // Dept Chart
+        new Chart(document.getElementById('deptChart'), {
+            type: 'doughnut',
+            data: {
+                labels: deptData.map(d => d.department__name),
+                datasets: [{
+                    data: deptData.map(d => d.total),
+                    backgroundColor: ['#6200ee', '#03dac6', '#ff9800', '#e91e63', '#4caf50']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Announcement Chart
+        new Chart(document.getElementById('announcementChart'), {
+            type: 'bar',
+            data: {
+                labels: announcementData.map(d => d.month),
+                datasets: [{
+                    label: 'Announcements',
+                    data: announcementData.map(d => d.count),
+                    backgroundColor: '#6200ee'
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Complaints Chart
+        new Chart(document.getElementById('complaintChart'), {
+            type: 'line',
+            data: {
+                labels: complaintData.map(d => d.day),
+                datasets: [{
+                    label: 'Requests/Complaints',
+                    data: complaintData.map(d => d.count),
+                    borderColor: '#f44336',
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(244, 67, 54, 0.1)'
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+</body>
+</html>

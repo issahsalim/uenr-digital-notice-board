@@ -1,0 +1,10 @@
+run_migrations.py
+implementation_plan.md
+"Documentation.docx"
+"AITechnical Documentation.docx"
+backend/credentials/serviceAccountKey.json
+.env
+*.env
+db.sqlite3
+__pycache__/
+*.pyc
