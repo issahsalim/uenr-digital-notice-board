@@ -66,9 +66,10 @@ class AnnouncementAdmin(admin.ModelAdmin):
 
 @admin.register(Complaint)
 class ComplaintAdmin(admin.ModelAdmin):
-    list_display = ('student', 'student_department', 'student_level', 'student_class', 'message_preview', 'created_at')
+    list_display = ('student', 'category', 'student_department', 'student_level', 'message_preview', 'created_at')
     readonly_fields = ('student', 'message', 'attachment', 'created_at')
-    list_filter = ('student__department', 'student__level', 'student__class_group')
+    list_filter = ('category', 'student__department', 'student__level', 'student__class_group')
+    search_fields = ('student__user__username', 'student__index_number', 'message')
 
     def student_department(self, obj):
         return obj.student.department.name

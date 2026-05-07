@@ -191,6 +191,10 @@
             <h2>📈 Announcement Trends</h2>
             <canvas id="announcementChart"></canvas>
         </div>
+        <div class="analytics-card">
+            <h2>🏷️ Complaints by Category</h2>
+            <canvas id="categoryChart"></canvas>
+        </div>
         <div class="analytics-card" style="grid-column: span 2;">
             <h2>🚨 Recent Complaints (7 Days)</h2>
             <canvas id="complaintChart" height="100"></canvas>
@@ -238,6 +242,7 @@
         const deptData = {{ dept_stats_json|safe }};
         const announcementData = {{ announcements_stats_json|safe }};
         const complaintData = {{ complaints_stats_json|safe }};
+        const categoryData = {{ category_stats_json|safe }};
 
         // Dept Chart
         new Chart(document.getElementById('deptChart'), {
@@ -266,13 +271,13 @@
             options: { responsive: true }
         });
 
-        // Complaints Chart
+        // Complaints Trend Chart
         new Chart(document.getElementById('complaintChart'), {
             type: 'line',
             data: {
                 labels: complaintData.map(d => d.day),
                 datasets: [{
-                    label: 'Requests/Complaints',
+                    label: 'Daily Reports',
                     data: complaintData.map(d => d.count),
                     borderColor: '#f44336',
                     tension: 0.4,
@@ -281,6 +286,24 @@
                 }]
             },
             options: { responsive: true }
+        });
+
+        // Category Distribution Chart
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'pie',
+            data: {
+                labels: categoryData.map(d => d.category),
+                datasets: [{
+                    data: categoryData.map(d => d.total),
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#8BC34A']
+                }]
+            },
+            options: { 
+                responsive: true,
+                plugins: { 
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } 
+                } 
+            }
         });
     </script>
 </body>

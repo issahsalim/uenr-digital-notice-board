@@ -12,6 +12,7 @@ import pandas as pd
 from django.db.models import Q
 from django.shortcuts import render
 from .ai_utils import get_ai_response
+from .ml_utils import predict_complaint_category
  
 from django.contrib.auth.decorators import login_required, user_passes_test
 
@@ -45,7 +46,12 @@ def home(request):
                            .annotate(count=Count('id'))
                            .order_by('day'))
     
-    # 4. Total counts for summary stats
+    # 4. Complaints per Category
+    category_stats = list(Complaint.objects.values('category')
+                         .annotate(total=Count('id'))
+                         .order_by('-total'))
+    
+    # 5. Total counts for summary stats
     total_students = StudentProfile.objects.count()
     total_announcements = Announcement.objects.count()
     total_complaints = Complaint.objects.count()
@@ -54,6 +60,7 @@ def home(request):
         'dept_stats_json': json.dumps(dept_stats),
         'announcements_stats_json': json.dumps([{ 'month': x['month'].strftime('%b %Y'), 'count': x['count'] } for x in announcements_stats]),
         'complaints_stats_json': json.dumps([{ 'day': x['day'].strftime('%d %b'), 'count': x['count'] } for x in complaints_stats]),
+        'category_stats_json': json.dumps(category_stats),
         'total_students': total_students,
         'total_announcements': total_announcements,
         'total_complaints': total_complaints,
@@ -118,7 +125,15 @@ class ComplaintCreateView(generics.CreateAPIView):
     serializer_class = ComplaintSerializer
 
     def perform_create(self, serializer):
-        serializer.save(student=self.request.user.profile)
+        message = self.request.data.get('message', '')
+        # Use our AI model to predict the category
+        category = predict_complaint_category(message)
+        
+        # Save with the predicted category
+        serializer.save(
+            student=self.request.user.profile,
+            category=category
+        )
 
 class AdminBulkIndexUploadView(APIView):
     permission_classes = [permissions.IsAdminUser]

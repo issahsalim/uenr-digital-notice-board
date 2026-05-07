@@ -61,10 +61,21 @@ class Announcement(models.Model):
         return self.title
 
 class Complaint(models.Model):
+    CATEGORY_CHOICES = [
+        ('ACADEMIC', 'Academic & Online Learning'),
+        ('FINANCIAL', 'Financial Support'),
+        ('HEALTH', 'Health & Well-being'),
+        ('CAMPUS_LIFE', 'Student Affairs & Canteens'),
+        ('OPPORTUNITIES', 'Career & Athletic Opportunities'),
+        ('INTERNATIONAL', 'International Student Experiences'),
+        ('OTHER', 'General / Other'),
+    ]
+    
     student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE, related_name='complaints')
     message = models.TextField()
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='OTHER')
     attachment = models.FileField(upload_to='complaints/', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
-        return f"Complaint by {self.student.user.username} at {self.created_at}"
+        return f"[{self.category}] Complaint by {self.student.user.username}"
